@@ -1,0 +1,160 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 980,
+  "height": 560,
+  "config": {
+    "view": {
+      "stroke": null
+    },
+    "legend": {
+      "labelFontSize": 11,
+      "titleFontSize": 12
+    },
+    "axis": {
+      "labelFontSize": 11,
+      "titleFontSize": 12
+    }
+  },
+  "title": {
+    "text": "Global Natural Disasters (2015\u20132025)",
+    "anchor": "start",
+    "fontSize": 18
+  },
+  "projection": {
+    "type": "equalEarth"
+  },
+  "params": [
+    {
+      "name": "disType",
+      "value": "All",
+      "bind": {
+        "input": "select",
+        "options": [
+          "All",
+          "Drought",
+          "Earthquake",
+          "Epidemic",
+          "Extreme temperature",
+          "Flood",
+          "Mass movement (wet)",
+          "Storm",
+          "Wildfire",
+          "Volcanic activity"
+        ]
+      }
+    },
+    {
+      "name": "metric",
+      "value": "Deaths",
+      "bind": {
+        "input": "select",
+        "options": [
+          "Deaths",
+          "Affected"
+        ]
+      }
+    }
+  ],
+  "layer": [
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/vega/vega-datasets/master/data/graticule.json",
+        "format": {
+          "type": "topojson",
+          "feature": "graticule"
+        }
+      },
+      "mark": {
+        "type": "geoshape",
+        "strokeWidth": 0.5
+      },
+      "encoding": {
+        "stroke": {
+          "value": "#D0D0D0"
+        }
+      }
+    },
+    {
+      "data": {
+        "url": "https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json",
+        "format": {
+          "type": "geojson"
+        }
+      },
+      "transform": [
+        {
+          "lookup": "id",
+          "from": {
+            "data": {
+              "url": "disasters_2015_2025_events.csv"
+            },
+            "key": "ISO",
+            "fields": [
+              "value",
+              "Country"
+            ],
+            "transform": [
+              {
+                "filter": "disType == 'All' || datum['Disaster Type'] == disType"
+              },
+              {
+                "calculate": "metric == 'Deaths' ? toNumber(datum['Total Deaths']) : toNumber(datum['No. Affected'])",
+                "as": "measure"
+              },
+              {
+                "aggregate": [
+                  {
+                    "op": "sum",
+                    "field": "measure",
+                    "as": "value"
+                  }
+                ],
+                "groupby": [
+                  "ISO",
+                  "Country"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "mark": {
+        "type": "geoshape"
+      },
+      "encoding": {
+        "fill": {
+          "field": "value",
+          "type": "quantitative",
+          "title": "Sum of selected metric",
+          "scale": {
+            "scheme": "blues"
+          },
+          "legend": {
+            "orient": "right"
+          }
+        },
+        "stroke": {
+          "value": "white"
+        },
+        "tooltip": [
+          {
+            "field": "Country",
+            "type": "nominal",
+            "title": "Country"
+          },
+          {
+            "field": "id",
+            "type": "nominal",
+            "title": "ISO3"
+          },
+          {
+            "field": "value",
+            "type": "quantitative",
+            "title": "Sum",
+            "format": ","
+          }
+        ]
+      }
+    }
+  ]
+}

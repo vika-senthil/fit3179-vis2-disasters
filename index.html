@@ -1,0 +1,24 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>FIT3179 Week 9 — Global Natural Disasters (2015–2025)</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+    .note { color: #444; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Global Natural Disasters (2015–2025)</h1>
+  <p class="note">Use the dropdowns to switch <em>disaster type</em> and <em>metric</em>. Data: EM-DAT.</p>
+  <div id="vis"></div>
+  <script>
+    vegaEmbed('#vis', 'disasters_spec.json', {actions: false}).catch(console.error);
+  </script>
+</body>
+</html>
